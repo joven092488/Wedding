@@ -19,8 +19,11 @@ h3{font:700 22px 'Cormorant Garamond',serif;color:#566b3a;border-bottom:1px soli
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px;font-size:16px}
 details p{margin:6px 0}
 details[open] summary{display:none}
+.hero{display:none;width:100%;height:auto}
+@media (max-width:700px){body{background:#3f7d2c}.bg{display:none}.hero{display:block}.card{margin-top:0;border-radius:0}}
 </style></head><body>
 <div class="bg"></div>
+<img class="hero" src="https://joven092488.github.io/Wedding/background.jpg" alt="Rechel and Allanie">
 <main class="card">
 <p>The Wedding of</p>
 <h1>Rechel &amp;<br>Allanie</h1>
@@ -50,6 +53,12 @@ const map = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIC
 $("cm").href = map(CHURCH); $("rm").href = map(RECEPTION);
 
 function tick(){
+  const now = Date.now();
+  const day = new Date("2027-01-09T00:00:00+08:00").getTime();
+  if(now >= day){
+    $("count").innerHTML = now < day + 86400000 ? "<p><b>Today is the Wedding Day!</b></p>" : "<p><b>Thank you for celebrating with us!</b></p>";
+    return;
+  }
   let s = Math.max(0, Math.floor((new Date("2027-01-09T14:00:00+08:00") - Date.now())/1000));
   const v = [[Math.floor(s/86400),"Days"],[Math.floor(s/3600)%24,"Hours"],[Math.floor(s/60)%60,"Minutes"],[s%60,"Seconds"]];
   $("count").innerHTML = v.map(x=>`<div><b>${String(x[0]).padStart(2,"0")}</b>${x[1]}</div>`).join("");
@@ -71,7 +80,26 @@ document.body.appendChild(cover);
 cover.querySelector("button").onclick = () => {
   cover.remove();
   song.play().catch(() => {});
+  document.querySelector("details").open = true;
+  autoScroll();
 };
+
+// auto scroll: starts after 5 seconds, stops when the guest touches the screen
+function autoScroll(){
+  let pausedUntil = Date.now() + 5000;   // wait 5 seconds before scrolling
+  let y = null;
+  const pause = () => { pausedUntil = Date.now() + 5000; y = null; };
+  ["touchstart","touchmove","wheel","mousedown","keydown"].forEach(e => addEventListener(e, pause, {passive:true}));
+  const timer = setInterval(() => {
+    if (Date.now() < pausedUntil) return;
+    if (y === null) y = scrollY;
+    y += 1;
+    scrollTo(0, y);
+    // stop only once "We would be happy..." is on screen
+    const end = document.querySelector(".card > p:last-child");
+    if (end.getBoundingClientRect().bottom <= innerHeight - 40 || innerHeight + scrollY >= document.documentElement.scrollHeight - 2) clearInterval(timer);
+  }, 30);
+}
 
 // Hide Entourage button
 $("hide").onclick = () => {
